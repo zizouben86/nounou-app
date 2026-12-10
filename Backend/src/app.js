@@ -17,7 +17,9 @@ const { errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
 
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 app.use(cors());
 
 // Servir les fichiers uploades (documents de verification)
@@ -29,11 +31,14 @@ app.use('/api/payments/campay', campayRoutes);
 // Parser JSON pour le reste
 app.use(express.json());
 
-app.use('/api', rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 300,
-  message: 'Trop de requetes.',
-}));
+// Rate limiting uniquement en production
+if (process.env.NODE_ENV === 'production') {
+  app.use('/api', rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 1000, // Limite augmentée
+    message: 'Trop de requetes.',
+  }));
+}
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 

@@ -10,6 +10,9 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [user, setUser] = useState(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState(null);
+  
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -27,16 +30,27 @@ export default function ProfilePage() {
     specialNeeds: '',
   });
 
+  const getImageUrl = (path) => {
+    if (!path) return null;
+    if (path.startsWith('http')) return path;
+    const baseUrl = typeof window !== 'undefined' && window.location.hostname === 'localhost'
+      ? 'http://localhost:4000'
+      : 'https://nounou-app-production-7112.up.railway.app';
+    return `${baseUrl}${path}`;
+  };
+
+  // 1. Charger l'utilisateur (UNE SEULE FOIS)
   useEffect(() => {
     const stored = localStorage.getItem('user');
     if (!stored) return router.push('/login');
     setUser(JSON.parse(stored));
   }, [router]);
 
+  // 2. Charger les données depuis l'API (UNE SEULE FOIS)
   useEffect(() => {
-    if (!user) return;
     api.get('/users/me')
       .then(({ data }) => {
+        setUser(prev => ({ ...prev, avatarUrl: data.avatarUrl, firstName: data.firstName, lastName: data.lastName }));
         setForm({
           firstName: data.firstName || '',
           lastName: data.lastName || '',
@@ -46,26 +60,50 @@ export default function ProfilePage() {
           postalCode: data.parentProfile?.postalCode || '',
         });
         setChildren(data.parentProfile?.children || []);
-        setLoading(false);
       })
-      .catch((err) => {
-        console.error(err);
-        setLoading(false);
+      .catch((err) => console.error(err))
+      .finally(() => setLoading(false));
+  }, []); // <-- Tableau VIDE pour éviter la boucle infinie
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setAvatarUploading(true);
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    try {
+      const { data } = await api.post('/users/me/avatar', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
-  }, [user]);
+      
+      setUser(prev => ({ ...prev, avatarUrl: data.avatarUrl }));
+      
+      const stored = JSON.parse(localStorage.getItem('user') || '{}');
+      stored.avatarUrl = data.avatarUrl;
+      localStorage.setItem('user', JSON.stringify(stored));
+      
+      setAvatarPreview(getImageUrl(data.avatarUrl) + '?t=' + Date.now());
+      
+    } catch (err) {
+      alert(err.response?.data?.message || 'Erreur lors de l\'upload de la photo');
+    } finally {
+      setAvatarUploading(false);
+    }
+  };
 
   const save = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
       await api.put('/users/me', form);
-      alert('✅ Profil mis a jour !');
-
-      // Rafraichir les donnees locales
+      alert('✅ Profil mis à jour !');
       const stored = JSON.parse(localStorage.getItem('user') || '{}');
       stored.firstName = form.firstName;
       stored.lastName = form.lastName;
       localStorage.setItem('user', JSON.stringify(stored));
+      setUser(prev => ({ ...prev, firstName: form.firstName, lastName: form.lastName }));
     } catch (err) {
       alert(err.response?.data?.message || 'Erreur');
     } finally {
@@ -134,19 +172,57 @@ export default function ProfilePage() {
             >
               ← Retour au dashboard
             </Link>
-            <h1 className="text-3xl font-extrabold text-gray-900">
-              Mon profil
-            </h1>
-            <p className="text-gray-600 mt-1">
-              Gerez vos informations personnelles et vos enfants
-            </p>
+            <h1 className="text-3xl font-extrabold text-gray-900">Mon profil</h1>
+            <p className="text-gray-600 mt-1">Gérez vos informations personnelles et vos enfants</p>
+          </div>
+
+          {/* Section Photo de profil */}
+          <div className="bg-white rounded-3xl shadow-soft-xl p-6 mb-6">
+            <h2 className="text-xl font-bold mb-4">📸 Photo de profil</h2>
+            <div className="flex items-center gap-6">
+              <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-gray-100 shadow-sm bg-gray-100 flex items-center justify-center">
+                {user?.avatarUrl || avatarPreview ? (
+                  <img
+                    src={avatarPreview || getImageUrl(user.avatarUrl)}
+                    alt="Avatar"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.target.src = `https://ui-avatars.com/api/?name=${user?.firstName || 'P'}+${user?.lastName || 'H'}&background=FF7A6B&color=fff&size=128`;
+                    }}
+                  />
+                ) : (
+                  <span className="text-4xl">👤</span>
+                )}
+                {avatarUploading && (
+                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white">⏳</div>
+                )}
+              </div>
+              <div>
+                <label className="btn-primary !py-2 !px-4 !text-sm cursor-pointer inline-block">
+                  📷 Changer la photo
+                  <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+                </label>
+                <p className="text-xs text-gray-500 mt-2">JPG, PNG ou WEBP. Max 5 Mo.</p>
+              </div>
+            </div>
           </div>
 
           {/* Formulaire profil */}
           <form onSubmit={save} className="bg-white rounded-3xl shadow-soft-xl p-8 mb-6">
             <div className="flex items-center gap-4 mb-6">
-              <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-coral-300 to-sun-300 flex items-center justify-center text-4xl shadow-soft">
-                👤
+              <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-coral-300 to-sun-300 flex items-center justify-center text-4xl shadow-soft overflow-hidden bg-gray-100">
+                {user?.avatarUrl ? (
+                  <img
+                    src={getImageUrl(user.avatarUrl)}
+                    alt="Avatar"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.target.src = `https://ui-avatars.com/api/?name=${user?.firstName || 'P'}+${user?.lastName || 'H'}&background=FF7A6B&color=fff&size=128`;
+                    }}
+                  />
+                ) : (
+                  '👤'
+                )}
               </div>
               <div>
                 <div className="text-xl font-bold text-gray-900">
@@ -158,7 +234,7 @@ export default function ProfilePage() {
 
             <div className="grid md:grid-cols-2 gap-4 mb-4">
               <div>
-                <label className="block text-sm font-semibold mb-1">Prenom</label>
+                <label className="block text-sm font-semibold mb-1">Prénom</label>
                 <input
                   type="text"
                   value={form.firstName}
@@ -180,7 +256,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="mb-4">
-              <label className="block text-sm font-semibold mb-1">Telephone</label>
+              <label className="block text-sm font-semibold mb-1">Téléphone</label>
               <input
                 type="tel"
                 value={form.phone}
@@ -250,7 +326,7 @@ export default function ProfilePage() {
             {children.length === 0 ? (
               <div className="text-center py-8 text-gray-500">
                 <div className="text-5xl mb-3">👶</div>
-                <p className="text-sm">Aucun enfant enregistre</p>
+                <p className="text-sm">Aucun enfant enregistré</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -301,7 +377,7 @@ export default function ProfilePage() {
 
             <form onSubmit={addChild} className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold mb-1">Prenom *</label>
+                <label className="block text-sm font-semibold mb-1">Prénom *</label>
                 <input
                   type="text"
                   value={newChild.firstName}
@@ -312,9 +388,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold mb-1">
-                  Date de naissance *
-                </label>
+                <label className="block text-sm font-semibold mb-1">Date de naissance *</label>
                 <input
                   type="date"
                   value={newChild.birthDate}
@@ -325,9 +399,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold mb-1">
-                  Allergies (optionnel)
-                </label>
+                <label className="block text-sm font-semibold mb-1">Allergies (optionnel)</label>
                 <input
                   type="text"
                   value={newChild.allergies}
@@ -338,9 +410,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold mb-1">
-                  Besoins specifiques (optionnel)
-                </label>
+                <label className="block text-sm font-semibold mb-1">Besoins spécifiques (optionnel)</label>
                 <textarea
                   value={newChild.specialNeeds}
                   onChange={(e) => setNewChild({ ...newChild, specialNeeds: e.target.value })}

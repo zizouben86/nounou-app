@@ -29,11 +29,42 @@ const deleteChild = async (req, res, next) => {
     res.json({ ok: true });
   } catch (err) { next(err); }
 };
+
+const uploadAvatar = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'Aucun fichier reçu' });
+    }
+    const avatarUrl = '/uploads/' + req.file.filename;
+    
+    const updatedUser = await require('../../config/prisma').user.update({
+      where: { id: req.user.id },
+      data: { avatarUrl },
+    });
+
+    res.json({ avatarUrl: updatedUser.avatarUrl });
+  } catch (err) {
+    next(err);
+  }
+};
 const getUserById = async (req, res, next) => {
   try {
     const user = await service.getUserById(req.params.id);
     res.json(user);
   } catch (err) { next(err); }
 };
+const savePushToken = async (req, res, next) => {
+  try {
+    const { token } = req.body;
+    if (!token) return res.status(400).json({ message: 'Token requis' });
 
-module.exports = { getMe, updateMe, addChild, deleteChild, getUserById };
+    await require('../../config/prisma').user.update({
+      where: { id: req.user.id },
+      data: { pushToken: token },
+    });
+
+    res.json({ success: true });
+  } catch (err) { next(err); }
+};
+
+module.exports = { getMe, updateMe, addChild, deleteChild, getUserById, savePushToken, uploadAvatar };

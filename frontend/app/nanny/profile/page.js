@@ -15,6 +15,8 @@ export default function NannyProfileEdit() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  
   const [form, setForm] = useState({
     bio: '',
     hourlyRate: 15,
@@ -25,16 +27,32 @@ export default function NannyProfileEdit() {
     certifications: [],
   });
 
+  const getImageUrl = (path) => {
+    if (!path) return null;
+    if (path.startsWith('http')) return path;
+    const baseUrl = typeof window !== 'undefined' && window.location.hostname === 'localhost'
+      ? 'http://localhost:4000'
+      : 'https://nounou-app-production-7112.up.railway.app';
+    return `${baseUrl}${path}`;
+  };
+
+  // 1. Charger l'utilisateur depuis le localStorage (UNE SEULE FOIS)
   useEffect(() => {
     const stored = localStorage.getItem('user');
-    if (!stored) return router.push('/login');
+    if (!stored) {
+      router.push('/login');
+      return;
+    }
     const parsed = JSON.parse(stored);
-    if (parsed.role !== 'NANNY') return router.push('/dashboard');
+    if (parsed.role !== 'NANNY') {
+      router.push('/dashboard');
+      return;
+    }
     setUser(parsed);
   }, [router]);
 
+  // 2. Charger le profil depuis l'API (UNE SEULE FOIS)
   useEffect(() => {
-    if (!user) return;
     api.get('/nannies/me')
       .then(({ data }) => {
         setProfile(data);
@@ -47,13 +65,41 @@ export default function NannyProfileEdit() {
           languages: data.languages || [],
           certifications: data.certifications || [],
         });
-        setLoading(false);
       })
       .catch((err) => {
         console.error(err);
+      })
+      .finally(() => {
         setLoading(false);
       });
-  }, [user]);
+  }, []); // <-- Tableau VIDE pour éviter la boucle infinie
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setAvatarUploading(true);
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    try {
+      const { data } = await api.post('/users/me/avatar', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      
+      // 1. Mettre à jour le localStorage
+      const stored = JSON.parse(localStorage.getItem('user') || '{}');
+      stored.avatarUrl = data.avatarUrl;
+      localStorage.setItem('user', JSON.stringify(stored));
+
+      // 2. Recharger la page pour afficher la nouvelle image
+      window.location.reload();
+      
+    } catch (err) {
+      alert(err.response?.data?.message || 'Erreur lors de l\'upload');
+      setAvatarUploading(false);
+    }
+  };
 
   const toggleItem = (field, value) => {
     const current = form[field] || [];
@@ -71,7 +117,6 @@ export default function NannyProfileEdit() {
       setSaved(true);
       alert('✅ Profil mis à jour !');
       
-      // Redirection vers le dashboard nounou après 1,5 seconde
       setTimeout(() => {
         router.push('/nanny/dashboard');
       }, 1500);
@@ -153,6 +198,34 @@ export default function NannyProfileEdit() {
                 className="h-full bg-gradient-to-r from-coral-500 to-sun-500 transition-all duration-500"
                 style={{ width: calculateCompletion(form) + '%' }}
               />
+            </div>
+          </div>
+
+          {/* Section Photo de profil */}
+          <div className="bg-white rounded-3xl shadow-soft p-6 mb-6">
+            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">📸 Photo de profil</h2>
+            <div className="flex items-center gap-6">
+              <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-gray-100 shadow-sm bg-gray-100 flex items-center justify-center">
+                {user?.avatarUrl ? (
+                  <img
+                    src={getImageUrl(user.avatarUrl)}
+                    alt="Avatar"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-4xl">👤</span>
+                )}
+                {avatarUploading && (
+                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white">⏳</div>
+                )}
+              </div>
+              <div>
+                <label className="btn-primary !py-2 !px-4 !text-sm cursor-pointer inline-block">
+                  📷 Changer la photo
+                  <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+                </label>
+                <p className="text-xs text-gray-500 mt-2">JPG, PNG ou WEBP. Max 5 Mo.</p>
+              </div>
             </div>
           </div>
 

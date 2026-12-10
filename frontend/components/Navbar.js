@@ -6,6 +6,13 @@ import NotificationCenter from './NotificationCenter';
 import Icon from './Icon';
 
 export default function Navbar() {
+  const getImageUrl = (path) => {
+    if (!path) return null;
+    if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+      return `http://localhost:4000${path}`;
+    }
+    return `https://nounou-app-production-7112.up.railway.app${path}`;
+  };
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState(null);
