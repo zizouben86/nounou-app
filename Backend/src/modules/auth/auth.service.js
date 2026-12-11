@@ -105,7 +105,14 @@ const register = async (data) => {
   });
 
   return {
-    user: { id: user.id, email: user.email, role: user.role, firstName: user.firstName },
+    user: { 
+      id: user.id, 
+      email: user.email, 
+      role: user.role, 
+      firstName: user.firstName,
+      lastName: user.lastName,
+      avatarUrl: user.avatarUrl, // <-- AJOUTÉ
+    },
     token,
   };
 };
@@ -127,7 +134,14 @@ const login = async ({ email, password }) => {
 
   const token = signToken({ id: user.id, role: user.role });
   return {
-    user: { id: user.id, email: user.email, role: user.role, firstName: user.firstName },
+    user: { 
+      id: user.id, 
+      email: user.email, 
+      role: user.role, 
+      firstName: user.firstName,
+      lastName: user.lastName,
+      avatarUrl: user.avatarUrl, // <-- AJOUTÉ
+    },
     token,
   };
 };
@@ -135,7 +149,6 @@ const login = async ({ email, password }) => {
 const forgotPassword = async (email) => {
   const user = await prisma.user.findUnique({ where: { email } });
 
-  // Reponse generique pour eviter l'enumeration d'emails
   if (!user) {
     return { message: 'Si cet email existe, un lien a ete envoye.' };
   }
