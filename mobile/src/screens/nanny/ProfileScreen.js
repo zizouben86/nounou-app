@@ -11,7 +11,7 @@ import api from '../../api/api';
 import { colors } from '../../theme/colors';
 
 export default function NannyProfileScreen({ navigation }) {
-  const { user, logout } = useContext(AuthContext);
+  const { user, logout, setUser } = useContext(AuthContext);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(null);

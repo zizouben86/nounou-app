@@ -37,7 +37,7 @@ export default function NannyDetailsScreen({ route, navigation }) {
       });
       setModalVisible(false);
       Alert.alert('✅ Demande envoyée !', 'La nounou doit accepter avant que vous puissiez payer.');
-      navigation.navigate('Réservations');
+      navigation.navigate('ParentTabs', { screen: 'Réservations' });
     } catch (err) {
       Alert.alert('Erreur', err.response?.data?.message || 'Erreur lors de la réservation');
     } finally {

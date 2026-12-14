@@ -47,7 +47,7 @@ export default function PayBookingScreen({ route, navigation }) {
   };
 
   const handleSuccess = () => {
-    navigation.navigate('Réservations');
+    navigation.navigate('ParentTabs', { screen: 'Réservations' });
   };
 
   if (step === 'pending') {
