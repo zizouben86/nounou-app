@@ -35,7 +35,7 @@ export default function ProfilePage() {
     if (path.startsWith('http')) return path;
     const baseUrl = typeof window !== 'undefined' && window.location.hostname === 'localhost'
       ? 'http://localhost:4000'
-      : 'https://nounou-app-production-7112.up.railway.app';
+      : 'https://nounou-app-production-0c7b24a4.up.railway.app';
     return `${baseUrl}${path}`;
   };
 

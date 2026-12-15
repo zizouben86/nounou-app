@@ -9,7 +9,7 @@ export const getSocket = async () => {
   const token = await AsyncStorage.getItem('token');
   if (!token) return null;
   
-  socket = io('https://nounou-app-production-7112.up.railway.app', {
+  socket = io('https://nounou-app-production-0c7b24a4.up.railway.app', {
     auth: { token },
     transports: ['websocket'],
   });

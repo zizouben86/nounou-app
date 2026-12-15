@@ -11,7 +11,7 @@ export default function Navbar() {
     if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
       return `http://localhost:4000${path}`;
     }
-    return `https://nounou-app-production-7112.up.railway.app${path}`;
+    return `https://nounou-app-production-0c7b24a4.up.railway.app${path}`;
   };
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
