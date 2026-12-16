@@ -4,15 +4,9 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import NotificationCenter from './NotificationCenter';
 import Icon from './Icon';
+import UserAvatar from './UserAvatar';
 
 export default function Navbar() {
-  const getImageUrl = (path) => {
-    if (!path) return null;
-    if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
-      return `http://localhost:4000${path}`;
-    }
-    return `https://nounou-app-production-0c7b24a4.up.railway.app${path}`;
-  };
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState(null);
@@ -94,16 +88,28 @@ export default function Navbar() {
               <div className="relative user-menu-container">
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="btn-primary !py-2.5 !px-5 !text-sm flex items-center gap-2"
+                  className="btn-primary !py-1.5 !px-3 !text-sm flex items-center gap-2"
                 >
-                  {user.firstName || 'Mon espace'}
+                  <UserAvatar user={user} size="xs" />
+                  <span className="hidden md:inline">{user.firstName || 'Mon espace'}</span>
                   <Icon name="arrowRight" size={16} />
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-soft-xl border border-gray-100 overflow-hidden z-50">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-soft-xl border border-gray-100 overflow-hidden z-50">
+                    {/* Header avec avatar et infos */}
+                    <div className="px-4 py-3 bg-gradient-to-r from-coral-50 to-sun-50 border-b border-gray-100 flex items-center gap-3">
+                      <UserAvatar user={user} size="md" />
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-sm text-gray-900 truncate">
+                          {user.firstName} {user.lastName}
+                        </div>
+                        <div className="text-xs text-gray-500 truncate">{user.email}</div>
+                      </div>
+                    </div>
+
                     <Link
-                      href="/dashboard"
+                      href={dashboardUrl}
                       onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-3 px-4 py-3 hover:bg-coral-50 transition-colors text-sm text-gray-700"
                     >
@@ -121,7 +127,7 @@ export default function Navbar() {
                     </Link>
 
                     <Link
-                      href="/dashboard"
+                      href={dashboardUrl}
                       onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-3 px-4 py-3 hover:bg-coral-50 transition-colors text-sm text-gray-700"
                     >
@@ -177,6 +183,17 @@ export default function Navbar() {
 
         {mobileOpen && (
           <div className="lg:hidden mt-3 bg-white/95 backdrop-blur-xl rounded-3xl shadow-soft-xl p-4 border border-white/60">
+            {user && (
+              <div className="flex items-center gap-3 px-4 py-3 mb-2 bg-gradient-to-r from-coral-50 to-sun-50 rounded-2xl">
+                <UserAvatar user={user} size="md" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-sm text-gray-900 truncate">
+                    {user.firstName} {user.lastName}
+                  </div>
+                  <div className="text-xs text-gray-500 truncate">{user.email}</div>
+                </div>
+              </div>
+            )}
             {navLinks.map((link) => (
               <Link
                 key={link.href}

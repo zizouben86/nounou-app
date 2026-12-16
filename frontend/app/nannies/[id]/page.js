@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import api from '../../../lib/api';
 import Navbar from '../../../components/Navbar';
+import UserAvatar from '../../components/UserAvatar';
 
 export default function NannyProfilePage() {
   const { id } = useParams();
@@ -156,9 +157,7 @@ const handleBooking = async (e) => {
               <div className="flex flex-col md:flex-row md:items-end gap-6 pt-6 mb-6">
 
                 {/* Avatar */}
-                <div className="w-32 h-32 rounded-3xl bg-gradient-to-br from-mint-300 to-sky-300 flex items-center justify-center text-6xl shadow-soft-xl border-4 border-white shrink-0">
-                  👩‍🍼
-                </div>
+                <UserAvatar user={nanny.user} size="2xl" className="!rounded-3xl border-4 border-white shadow-soft-xl" />
 
                 {/* Nom + infos */}
                 <div className="flex-1">

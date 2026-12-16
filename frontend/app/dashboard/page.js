@@ -6,6 +6,7 @@ import api from '../../lib/api';
 import Navbar from '../../components/Navbar';
 import Reveal from '../../components/Reveal';
 import Icon from '../../components/Icon';
+import UserAvatar from '../../components/UserAvatar';
 
 function DashboardContent() {
   const router = useRouter();
@@ -173,9 +174,7 @@ function DashboardContent() {
           <Reveal>
             <div className="bg-white rounded-3xl shadow-soft-xl p-8 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-coral-300 to-sun-300 flex items-center justify-center text-white shadow-soft-lg">
-                  <Icon name="user" size={32} strokeWidth={2.2} />
-                </div>
+                <UserAvatar user={user} size="lg" className="!rounded-2xl" />
                 <div>
                   <h1 className="text-2xl md:text-3xl font-extrabold">
                     Bonjour {user.firstName || 'cher parent'} !

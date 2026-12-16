@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import api from '../../lib/api';
 import { getSocket } from '../../lib/socket';
 import Navbar from '../../components/Navbar';
+import UserAvatar from '../../components/UserAvatar';
 
 function MessagesContent() {
   const router = useRouter();
@@ -184,8 +185,7 @@ function MessagesContent() {
                   {/* Afficher la nouvelle conversation en haut si elle n'est pas encore dans la liste */}
                   {activeChat && !conversations.find(c => c.user.id === activeChat.user.id) && (
                     <div className="w-full p-4 flex items-center gap-3 bg-coral-50 border-l-4 border-coral-500 border-b border-gray-50">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-mint-300 to-sky-300 flex items-center justify-center text-xl shrink-0 shadow-sm">
-                        👤
+                      <UserAvatar user={c.user} size="md" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <span className="font-semibold truncate text-gray-900 block">
@@ -233,9 +233,7 @@ function MessagesContent() {
             {activeChat ? (
               <section className="flex flex-col bg-gray-50/50">
                 <header className="p-4 bg-white border-b border-gray-100 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-mint-300 to-sky-300 flex items-center justify-center">
-                    👤
-                  </div>
+                  <UserAvatar user={activeChat.user} size="sm" />
                   <div>
                     <div className="font-bold text-gray-900">
                       {activeChat.user.firstName} {activeChat.user.lastName}

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import api from '../../../lib/api';
 import Navbar from '../../../components/Navbar';
+import UserAvatar from '../../../components/UserAvatar';
 
 export default function NannyDashboard() {
   const router = useRouter();
@@ -31,12 +32,10 @@ export default function NannyDashboard() {
   useEffect(() => {
     if (!user) return;
     
-    // On utilise Promise.allSettled pour ne pas planter si une route echoue
     Promise.allSettled([
       api.get('/bookings/me'),
       api.get('/nannies/me'),
     ]).then((results) => {
-      // 1. Traitement des reservations
       if (results[0].status === 'fulfilled') {
         const bookingsData = results[0].value.data || [];
         setBookings(bookingsData);
@@ -55,7 +54,6 @@ export default function NannyDashboard() {
         console.error("Erreur chargement bookings:", results[0].reason);
       }
 
-      // 2. Traitement du profil
       if (results[1].status === 'fulfilled') {
         setProfile(results[1].value.data);
       } else {
@@ -118,13 +116,11 @@ export default function NannyDashboard() {
       <main className="pt-32 pb-16 min-h-screen bg-gradient-to-br from-cream to-mint-50">
         <div className="container-custom max-w-6xl">
 
-          {/* Header */}
+          {/* Header avec avatar */}
           <div className="bg-white rounded-3xl shadow-soft-xl p-8 mb-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-mint-300 to-sky-300 flex items-center justify-center text-4xl shadow-soft">
-                  👩‍🍼
-                </div>
+                <UserAvatar user={user} size="xl" className="!rounded-3xl" />
                 <div>
                   <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">
                     Bonjour {user.firstName} !
@@ -200,7 +196,7 @@ export default function NannyDashboard() {
                 </div>
               </div>
               <div className="text-3xl font-extrabold">
-                {stats.revenue.toFixed(0)} EUR
+                {stats.revenue.toFixed(0)} FCFA
               </div>
             </div>
           </div>
@@ -227,9 +223,8 @@ export default function NannyDashboard() {
                   >
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="flex items-start gap-4 flex-1">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-coral-100 to-sun-100 flex items-center justify-center text-xl shrink-0">
-                          👤
-                        </div>
+                        {/* Avatar du parent */}
+                        <UserAvatar user={booking.parent?.user} size="md" />
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -256,7 +251,7 @@ export default function NannyDashboard() {
 
                         <div className="text-right shrink-0">
                           <div className="text-lg font-extrabold text-coral-600">
-                            {booking.totalPrice.toFixed(0)} EUR
+                            {booking.totalPrice.toFixed(0)} FCFA
                           </div>
                         </div>
                       </div>
