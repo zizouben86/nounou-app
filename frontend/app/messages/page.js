@@ -184,17 +184,16 @@ function MessagesContent() {
                 <>
                   {/* Afficher la nouvelle conversation en haut si elle n'est pas encore dans la liste */}
                   {activeChat && !conversations.find(c => c.user.id === activeChat.user.id) && (
-                    <div className="w-full p-4 flex items-center gap-3 bg-coral-50 border-l-4 border-coral-500 border-b border-gray-50">
-                      <UserAvatar user={c.user} size="md" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <span className="font-semibold truncate text-gray-900 block">
-                          {activeChat.user.firstName} {activeChat.user.lastName}
-                        </span>
-                        <p className="text-sm text-gray-500 truncate">Nouvelle conversation</p>
-                      </div>
-                    </div>
-                  )}
+  <div className="w-full p-4 flex items-center gap-3 bg-coral-50 border-l-4 border-coral-500 border-b border-gray-50">
+    <UserAvatar user={activeChat.user} size="md" />
+    <div className="flex-1 min-w-0">
+      <span className="font-semibold truncate text-gray-900 block">
+        {activeChat.user.firstName} {activeChat.user.lastName}
+      </span>
+      <p className="text-sm text-gray-500 truncate">Nouvelle conversation</p>
+    </div>
+  </div>
+)}
                   
                   {/* Afficher les conversations existantes */}
                   {conversations.map((c) => (

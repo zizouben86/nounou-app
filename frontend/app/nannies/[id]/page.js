@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import api from '../../../lib/api';
 import Navbar from '../../../components/Navbar';
-import UserAvatar from '../../components/UserAvatar';
+import UserAvatar from '../../../components/UserAvatar';
 
 export default function NannyProfilePage() {
   const { id } = useParams();
